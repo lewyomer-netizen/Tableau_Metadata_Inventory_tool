@@ -1,0 +1,38 @@
+[
+  {
+    "label": "databasesConnection — basic shape",
+    "query": "query { databasesConnection(first: 1) { totalCount pageInfo { hasNextPage endCursor } nodes { __typename id name connectionType } } }"
+  },
+  {
+    "label": "databasesConnection — filter connectionTypeWithin",
+    "query": "query { databasesConnection(filter: {connectionTypeWithin: [\"athena\"]}, first: 3) { totalCount nodes { __typename id name connectionType } } }"
+  },
+  {
+    "label": "databasesConnection — filter connectionType (singular)",
+    "query": "query { databasesConnection(filter: {connectionType: \"athena\"}, first: 1) { totalCount } }"
+  },
+  {
+    "label": "Database — downstreamWorkbooks shape",
+    "query": "query { databasesConnection(first: 1) { nodes { id name connectionType downstreamWorkbooks { id luid name projectName owner { name email } } } } }"
+  },
+  {
+    "label": "Database — downstreamDatasources with PDS vs Embedded",
+    "query": "query { databasesConnection(first: 1) { nodes { id name downstreamDatasources { __typename id luid name ... on PublishedDatasource { projectName } ... on EmbeddedDatasource { workbook { id luid name } } } } } }"
+  },
+  {
+    "label": "Database — tables list with downstream",
+    "query": "query { databasesConnection(first: 1) { nodes { id name tables { id name schema fullName downstreamWorkbooksConnection(first: 1) { totalCount } } } } }"
+  },
+  {
+    "label": "DatabaseTable — downstreamWorkbooks vs downstreamWorkbooksConnection",
+    "query": "query { databaseTablesConnection(first: 1) { nodes { id name downstreamWorkbooksConnection(first: 1) { totalCount nodes { luid name } } } } }"
+  },
+  {
+    "label": "PublishedDatasource — downstreamWorkbooks (chain resolution)",
+    "query": "query { publishedDatasourcesConnection(first: 1) { nodes { id luid name downstreamWorkbooks { id luid name } } } }"
+  },
+  {
+    "label": "Database — upstream/downstream link types",
+    "query": "query { databasesConnection(first: 1) { nodes { id name downstreamSheets { id name } downstreamDashboards { id name } } } }"
+  }
+]

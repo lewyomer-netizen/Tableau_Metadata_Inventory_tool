@@ -1,0 +1,2 @@
+tableauserverclient>=0.30
+sqlglot>=23.0

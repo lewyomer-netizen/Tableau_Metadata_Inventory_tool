@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tableau Metadata Viewer</title>
+<link rel="stylesheet" href="lib/tabulator.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <h1>Tableau Metadata Viewer</h1>
+  <div class="tabs">
+    <button data-tab="run" id="run-tab-btn" style="display:none;">Run</button>
+    <button data-tab="table" class="active">Table</button>
+    <button data-tab="summary">Summary</button>
+    <button data-tab="lineage">Lineage</button>
+  </div>
+  <div class="file-input">
+    <label for="csv-input">Choose CSV</label>
+    <input type="file" id="csv-input" accept=".csv">
+    <span class="file-name" id="file-name">No file loaded</span>
+  </div>
+  <div class="stats" id="stats"></div>
+  <!-- Omerle mark. Replace lib/omerle-logo.svg with an official logo file
+       (keep the same filename) to use the real asset. The .brand-logo
+       class sizes it for the header automatically. -->
+  <a href="https://omerle.com" target="_blank" rel="noopener" class="brand-logo" title="Omerle Technologies">
+    <img src="lib/omerle-logo.png" alt="Omerle" class="brand-logo-img">
+  </a>
+</header>
+
+<!-- Persistent job-status banner. Slides down when a job is running so you
+     see what's happening no matter which tab you're on; clicking it jumps
+     to the Run tab to view the full live log. Hidden when idle. -->
+<div id="job-banner" class="job-banner" hidden>
+  <span class="job-banner-dot"></span>
+  <span class="job-banner-text">
+    <b id="job-banner-tool">…</b>
+    <span id="job-banner-elapsed"></span>
+  </span>
+  <div class="job-banner-progress"><div></div></div>
+  <button id="job-banner-stop" class="job-banner-stop" title="Stop this run (sends SIGTERM)">
+    <span class="stop-icon">■</span> Stop
+  </button>
+  <a id="job-banner-link" href="#" class="job-banner-link">View live log →</a>
+</div>
+
+<main>
+  <div id="empty-state" class="tab-content active">
+    Drag a CSV here or click "Choose CSV" above.<br>
+    Built for <code>output/tableau_inventory_*.csv</code> — also works on any inventory or workbook_xml CSV.
+  </div>
+
+  <div id="table-view" class="tab-content">
+    <div class="lineage-controls">
+      <label for="group-by">Group by:</label>
+      <select id="group-by">
+        <option value="none">None (flat)</option>
+        <option value="project_wb">Project → Workbook</option>
+        <option value="project_wb_ds" selected>Project → Workbook → Datasource</option>
+        <option value="project_wb_conn">Project → Workbook → Connection</option>
+        <option value="conn_db">Connection → Database → Schema</option>
+        <option value="table">Table → consumers</option>
+      </select>
+      <label for="group-sort">Sort groups:</label>
+      <select id="group-sort" title="Sort the top-level groups by an aggregated count">
+        <option value="name" selected>Name (default)</option>
+        <option value="rows">Total rows</option>
+        <option value="workbooks">Workbooks</option>
+        <option value="datasources">Datasources (total)</option>
+        <option value="embedded">Embedded DSes</option>
+        <option value="pds">Published DSes</option>
+        <option value="tables">Distinct tables</option>
+      </select>
+      <button id="expand-all">Expand all</button>
+      <button id="collapse-all">Collapse all</button>
+      <button id="columns-btn">Columns ▾</button>
+      <button id="exclude-btn" title="Hide rows whose values match these patterns (sandbox / WIP / archive paths, etc.)">Exclude ▾</button>
+      <button id="download-csv" title="Download CSV — choose what to include">Download CSV ▾</button>
+      <span class="legend" id="row-count" style="margin-left:auto;"></span>
+    </div>
+    <div id="columns-popover" class="popover hidden"></div>
+    <div id="exclude-popover" class="popover hidden"></div>
+    <div id="download-popover" class="popover hidden">
+      <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">All modes export the currently-filtered rows. UTF-8, no BOM, RFC 4180 escaping.</div>
+      <button data-scope="visible" style="display:block;width:100%;text-align:left;padding:6px 8px;margin:2px 0;border:1px solid var(--border);border-radius:3px;background:white;cursor:pointer;font-size:12px;">
+        <b>Visible columns only</b><br><span style="color:var(--muted);font-size:11px;">Matches what you see (hidden columns excluded).</span>
+      </button>
+      <button data-scope="all" style="display:block;width:100%;text-align:left;padding:6px 8px;margin:2px 0;border:1px solid var(--border);border-radius:3px;background:white;cursor:pointer;font-size:12px;">
+        <b>All columns</b><br><span style="color:var(--muted);font-size:11px;">Full schema — every column in the CSV.</span>
+      </button>
+      <button data-scope="custom" style="display:block;width:100%;text-align:left;padding:6px 8px;margin:2px 0;border:1px solid var(--border);border-radius:3px;background:white;cursor:pointer;font-size:12px;">
+        <b>Custom selection…</b><br><span style="color:var(--muted);font-size:11px;">Pick specific columns (independent of current view).</span>
+      </button>
+    </div>
+    <div id="download-custom-popover" class="popover hidden"></div>
+    <div id="data-table"></div>
+  </div>
+
+  <div id="run-view" class="tab-content">
+    <!-- Quick questions: 12 question-routed cards. Each card runs the right
+         tool or applies a CSV filter without the user picking a tool by name. -->
+    <div id="quick-questions" class="summary-card" style="margin-bottom:14px;">
+      <h3 style="display:flex;align-items:center;gap:10px;">
+        <span>Quick questions</span>
+        <span style="font-size:11px;color:var(--muted);font-weight:400;">click a card to answer the question</span>
+      </h3>
+      <!-- Sections render inside this container; each section has its own
+           grid of cards. -->
+      <div id="quick-questions-grid" style="display:flex; flex-direction:column; gap:18px;"></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 360px 1fr; gap:14px;">
+      <!-- left: form -->
+      <div class="summary-card">
+        <h3>Start a new run <span style="font-size:11px;color:var(--muted);font-weight:400;">(advanced)</span></h3>
+        <div id="run-form"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+          <button id="run-start-btn" style="padding:6px 16px;background:var(--accent);color:white;border:none;border-radius:4px;cursor:pointer;font-size:13px;">Start</button>
+          <span id="run-estimate" style="font-size:11px;color:var(--muted);"></span>
+        </div>
+        <h3 style="margin-top:16px;">Recent runs</h3>
+        <div id="run-history" style="max-height:240px;overflow:auto;font-size:11px;"></div>
+      </div>
+      <!-- right: live log -->
+      <div class="summary-card">
+        <h3 style="display:flex;align-items:center;gap:10px;">
+          <span>Live log</span>
+          <span id="run-status-badge" style="font-size:11px;padding:3px 10px;border-radius:10px;background:#e5e7eb;color:#6b7280;">idle</span>
+          <span id="run-elapsed" style="font-size:11px;color:var(--muted);"></span>
+          <button id="run-stop-btn" class="run-stop-btn" style="display:none;" title="Stop this run">
+            <span class="stop-icon">■</span> Stop
+          </button>
+        </h3>
+        <!-- Indeterminate progress bar — toggled via .active by run.js while polling. -->
+        <div id="run-progress"></div>
+        <pre id="run-log"></pre>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">
+          <span id="server-status">⚪ server status unknown</span> · auto-refresh every 3s while a job runs
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="summary-view" class="tab-content">
+    <!-- Shown when every card under this grid has zero data. -->
+    <div id="summary-empty" class="summary-card" style="display:none; text-align:center; padding:32px;"></div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px;">
+      <div class="summary-card">
+        <h3>Per project folder</h3>
+        <div class="summary-table" id="summary-projects"></div>
+      </div>
+      <div class="summary-card">
+        <h3>Per workbook</h3>
+        <div class="summary-table" id="summary-workbooks"></div>
+      </div>
+      <div class="summary-card">
+        <h3>Per published datasource</h3>
+        <div class="summary-table" id="summary-pdses"></div>
+      </div>
+      <div class="summary-card">
+        <h3>Per database</h3>
+        <div class="summary-table" id="summary-databases"></div>
+      </div>
+      <div class="summary-card" style="grid-column: 1 / -1;">
+        <h3>Top tables by consumer count</h3>
+        <div class="summary-table" id="summary-tables"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="lineage-view" class="tab-content">
+    <div class="lineage-controls">
+      <label>Mode:</label>
+      <select id="graph-mode" title="Graph builder — auto-detect picks the right one based on the loaded CSV">
+        <option value="auto" selected>Auto-detect</option>
+        <option value="workbook_lineage">Workbook lineage</option>
+        <option value="field_lineage">Field lineage</option>
+        <option value="table_downstream">Table → consumers</option>
+        <option value="connection_inventory">Connection inventory</option>
+      </select>
+      <label>Start from:</label>
+      <select id="start-type"></select>
+      <select id="start-node"></select>
+      <input type="text" id="node-search" placeholder="Filter...">
+      <label>Direction:</label>
+      <select id="direction">
+        <option value="upstream" selected>Upstream (providers)</option>
+        <option value="downstream">Downstream (consumers)</option>
+        <option value="neighborhood">Both (neighborhood)</option>
+      </select>
+      <label>Depth:</label>
+      <input type="number" id="depth" min="1" max="20" value="5" style="width:50px">
+      <select id="layout-select">
+        <option value="breadthfirst">Layout: hierarchy</option>
+        <option value="concentric">Layout: concentric</option>
+        <option value="cose">Layout: force</option>
+        <option value="circle">Layout: circle</option>
+      </select>
+      <button id="fit-graph">Fit</button>
+      <button id="export-png">Export PNG</button>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--workbook)"></span>workbook</span>
+        <span><span class="dot" style="background:var(--eds)"></span>embedded ds</span>
+        <span><span class="dot" style="background:var(--pds)"></span>published ds</span>
+        <span><span class="dot" style="background:var(--csql)"></span>custom SQL</span>
+        <span><span class="dot" style="background:var(--table)"></span>table</span>
+      </div>
+    </div>
+    <div id="cy"></div>
+    <!-- Shown when the loaded CSV doesn't match any known graph shape. -->
+    <div id="lineage-empty" class="summary-card" style="display:none; margin-top:12px;"></div>
+  </div>
+</main>
+
+<!-- Vendored locally (viewer/lib/) so the viewer makes ZERO external requests
+     once the page loads. Original sources, for future upgrades:
+       PapaParse 5.4.1     - https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js
+       Tabulator 5.5.4 JS  - https://unpkg.com/tabulator-tables@5.5.4/dist/js/tabulator.min.js
+       Tabulator 5.5.4 CSS - https://unpkg.com/tabulator-tables@5.5.4/dist/css/tabulator.min.css
+       Cytoscape  3.30.2   - https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js  -->
+<script src="lib/papaparse.min.js"></script>
+<script src="lib/tabulator.min.js"></script>
+<script src="lib/cytoscape.min.js"></script>
+<script type="module" src="lib/main.js"></script>
+
+<footer id="page-footer">
+  <span class="credit">
+    Built by <b>Omer Lewy Roditi</b> &nbsp;·&nbsp; in collaboration with <b>Opus</b>
+    <span class="credit-heart" aria-hidden="true">♥</span>
+  </span>
+  <span class="row-count-footer" id="footer-row-count">No CSV loaded</span>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,818 @@
+/* ============================================================================
+   Omerle-themed viewer styles
+   Palette anchored on Omerle's purple primary; surfaces stay near-white so the
+   data tables read like spreadsheets, not landing pages.
+   ============================================================================ */
+
+:root {
+  /* Surfaces */
+  --bg: #fafafc;
+  --panel: #ffffff;
+  --border: #e5e1f0;
+  --border-strong: #d4ccea;
+  --muted: #6b7280;
+  --muted-strong: #4b5563;
+
+  /* Brand — palette retuned from the Omerle mark.
+     Light arcs: #C5A9F0 → #A788DD
+     Mid stripes:  #7B5BC9 → #6B4FBB
+     Deep stripes: #5A2DAB → #4B2F8E
+     Darkest stripe: #2A1058 */
+  --accent-light: #B89DE8;
+  --accent: #6B4FBB;
+  --accent-soft: #f3eefb;
+  --accent-softer: #faf7ff;
+  --accent-deep: #4B2F8E;
+  --accent-darker: #2A1058;
+
+  /* Three-stop gradient that echoes the logo's mid-to-dark sweep. */
+  --accent-grad: linear-gradient(135deg, #7B5BC9 0%, #4B2F8E 55%, #2A1058 100%);
+  --accent-grad-light: linear-gradient(135deg, #faf7ff 0%, #ede6fa 100%);
+
+  /* Lineage node palette — workbook stays blue so it's visually distinct from
+     the purple accent (which is for interactive elements). */
+  --workbook: #2563eb;
+  --eds: #38bdf8;
+  --pds: #16a34a;
+  --csql: #f59e0b;
+  --table: #ef4444;
+
+  /* Status / state colors */
+  --ok: #16a34a;
+  --ok-soft: #dcfce7;
+  --warn: #f59e0b;
+  --warn-soft: #fef3c7;
+  --err: #ef4444;
+  --err-soft: #fee2e2;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(50, 37, 88, 0.06);
+  --shadow:    0 2px 6px rgba(50, 37, 88, 0.08), 0 1px 2px rgba(50, 37, 88, 0.06);
+  --shadow-lg: 0 8px 24px rgba(50, 37, 88, 0.12), 0 2px 6px rgba(50, 37, 88, 0.06);
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 120ms var(--ease);
+  --transition: 180ms var(--ease);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: #1f2937;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* Reserve space for the sticky footer so tables don't slide under it. */
+  padding-bottom: 36px;
+}
+
+/* ----- Header ------------------------------------------------------------ */
+
+header {
+  padding: 14px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+header h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--accent-deep);
+}
+
+/* Omerle mark — sourced from lib/omerle-logo.svg. Swap that file (keep the same
+   path) for an official asset; the CSS sizes the <img> by height so any
+   reasonable aspect ratio fits. */
+.brand-logo {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Height-driven so any aspect ratio (vertical, square, or horizontal
+     wordmark) fits without distortion. width: auto lets the image take its
+     natural width. max-width caps the slot so a very-wide horizontal asset
+     doesn't push other header content off-screen. */
+  height: 36px;
+  width: auto;
+  max-width: 180px;
+  padding: 2px;
+  text-decoration: none;
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+  flex-shrink: 0;
+}
+.brand-logo:hover {
+  transform: scale(1.06);
+  filter: drop-shadow(0 2px 4px rgba(75, 47, 142, 0.25));
+}
+.brand-logo-img {
+  height: 100%;
+  width: auto;
+  display: block;
+  /* Keep the mark crisp at any DPR. */
+  image-rendering: -webkit-optimize-contrast;
+}
+
+/* Tabs — pill style. */
+.tabs { display: flex; gap: 4px; }
+.tabs button {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: background var(--transition-fast),
+              color var(--transition-fast),
+              border-color var(--transition-fast),
+              transform var(--transition-fast);
+}
+.tabs button:hover {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  border-color: var(--border-strong);
+}
+.tabs button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  box-shadow: var(--shadow-sm);
+}
+.tabs button:active { transform: translateY(1px); }
+
+/* File-input + stats — sit between tabs and the brand logo. */
+.file-input { display: flex; align-items: center; gap: 8px; }
+.file-input input[type="file"] { display: none; }
+.file-input label {
+  padding: 6px 14px;
+  background: var(--accent);
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+  transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition);
+}
+.file-input label:hover {
+  background: var(--accent-deep);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+.file-input label:active { transform: translateY(0); }
+.file-name { font-size: 12px; color: var(--muted); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.stats { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+.stats b { color: var(--accent-deep); font-weight: 600; }
+
+/* ----- Job-status banner ------------------------------------------------ */
+/* Slides down from below the header while a job is running. Always visible
+   so the user knows something is happening even when they're on a non-Run
+   tab or scrolled past the quick-question cards. */
+.job-banner {
+  position: sticky;
+  top: 53px;                  /* below the main header */
+  z-index: 49;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 24px;
+  background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
+  border-bottom: 1px solid #fbbf24;
+  color: #78350f;
+  font-size: 12px;
+  font-weight: 500;
+  animation: bannerSlide 280ms var(--ease);
+}
+/* The HTML5 `hidden` attribute is normally `display: none` via the UA
+   stylesheet, but our `.job-banner { display: flex }` rule has the same
+   specificity and wins (it comes later in the cascade). Explicitly defeat
+   that here so the banner stays hidden on page load until showJobBanner
+   sets banner.hidden = false. */
+.job-banner[hidden] { display: none; }
+@keyframes bannerSlide {
+  from { transform: translateY(-100%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.job-banner-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6);
+  animation: bannerDot 1.4s ease-in-out infinite;
+}
+@keyframes bannerDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+  50%      { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
+}
+.job-banner-text { flex-shrink: 0; }
+.job-banner-text b { color: #92400e; }
+.job-banner-progress {
+  flex: 1;
+  height: 4px;
+  background: rgba(146, 64, 14, 0.15);
+  border-radius: 2px;
+  overflow: hidden;
+  max-width: 380px;
+}
+.job-banner-progress > div {
+  height: 100%;
+  width: 35%;
+  background: #b45309;
+  border-radius: 2px;
+  animation: indeterminate 1.4s ease-in-out infinite;
+}
+.job-banner-link {
+  font-size: 11px;
+  color: #92400e;
+  text-decoration: none;
+  border: 1px solid rgba(146, 64, 14, 0.3);
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.4);
+  transition: background var(--transition-fast);
+}
+.job-banner-link:hover { background: rgba(255, 255, 255, 0.7); color: #78350f; }
+
+/* Stop button — destructive action, lives both in the banner and the Run
+   tab's log header. Subtle red so it doesn't visually dominate, but clear
+   enough that the user can find it in a hurry. */
+.job-banner-stop, .run-stop-btn {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: #7f1d1d;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(127, 29, 29, 0.3);
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+.job-banner-stop + .job-banner-link { margin-left: 8px; }
+.job-banner-stop:hover, .run-stop-btn:hover {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #7f1d1d;
+}
+.job-banner-stop:active, .run-stop-btn:active { transform: translateY(1px); }
+.job-banner-stop:disabled, .run-stop-btn:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.stop-icon {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #dc2626;
+  border-radius: 1px;
+  /* Use an inline-block square instead of a unicode glyph so the icon
+     stays crisp at the small font size. */
+  font-size: 0;
+}
+
+/* Cancelled banner variant — sky-blue, distinct from done/failed. */
+.job-banner.cancelled {
+  background: linear-gradient(90deg, #e0e7ff 0%, #c7d2fe 100%);
+  border-bottom-color: #6366f1;
+  color: #312e81;
+}
+.job-banner.cancelled .job-banner-dot { animation: none; background: #6366f1; box-shadow: none; }
+.job-banner.cancelled .job-banner-progress > div { animation: none; width: 100%; background: #6366f1; }
+
+/* Success / failure variants — same shape, different colors. Auto-hides
+   after a moment, no separate "done" sticky banner. */
+.job-banner.done {
+  background: linear-gradient(90deg, #dcfce7 0%, #bbf7d0 100%);
+  border-bottom-color: #16a34a;
+  color: #14532d;
+}
+.job-banner.done .job-banner-dot { animation: none; background: #16a34a; box-shadow: none; }
+.job-banner.done .job-banner-progress > div { animation: none; width: 100%; background: #16a34a; }
+.job-banner.failed {
+  background: linear-gradient(90deg, #fee2e2 0%, #fecaca 100%);
+  border-bottom-color: #dc2626;
+  color: #7f1d1d;
+}
+.job-banner.failed .job-banner-dot { animation: none; background: #dc2626; box-shadow: none; }
+.job-banner.failed .job-banner-progress > div { animation: none; width: 100%; background: #dc2626; }
+
+/* Brief flash on the Live Log panel when a job kicks off — lets the user
+   know that pressing Ask did something even if they're already on the Run
+   tab. */
+.flash-highlight {
+  animation: flashRing 1.4s var(--ease);
+}
+@keyframes flashRing {
+  0%   { box-shadow: 0 0 0 0 rgba(107, 79, 187, 0.55); }
+  20%  { box-shadow: 0 0 0 8px rgba(107, 79, 187, 0.35); }
+  100% { box-shadow: 0 0 0 14px rgba(107, 79, 187, 0); }
+}
+
+/* ----- Main + tab content ------------------------------------------------ */
+
+main { padding: 16px 24px; flex: 1; }
+.tab-content { display: none; animation: fadeIn 240ms var(--ease); }
+.tab-content.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ----- Data table -------------------------------------------------------- */
+
+#data-table {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-sm);
+}
+
+#empty-state {
+  padding: 80px 24px;
+  text-align: center;
+  color: var(--muted);
+  border: 2px dashed var(--border-strong);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 14px;
+  transition: border-color var(--transition), background var(--transition);
+}
+#empty-state.dragover { border-color: var(--accent); background: var(--accent-soft); }
+
+/* Lineage controls */
+.lineage-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+}
+.lineage-controls select,
+.lineage-controls input,
+.lineage-controls button {
+  font-size: 13px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: white;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.lineage-controls select:focus,
+.lineage-controls input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.lineage-controls button { cursor: pointer; font-weight: 500; color: var(--muted-strong); }
+.lineage-controls button:hover { border-color: var(--accent); color: var(--accent-deep); }
+.lineage-controls select { min-width: 320px; }
+.lineage-controls .legend { display: flex; gap: 12px; margin-left: auto; font-size: 12px; color: var(--muted); }
+.legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+#cy {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  height: calc(100vh - 220px);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Constrain Tabulator's "list" header-filter dropdowns so very-wide values
+   (e.g. table_full_name) don't stretch the column width. */
+.tabulator-edit-list { max-width: 480px; max-height: 420px; }
+.tabulator-edit-list .tabulator-edit-list-item {
+  max-width: 460px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ----- Cards (Summary, Run tab, Quick questions) ------------------------- */
+
+.summary-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition);
+}
+.summary-card:hover { box-shadow: var(--shadow); }
+.summary-card h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: #1f2937; letter-spacing: -0.005em; }
+.summary-table { max-height: 360px; overflow: auto; font-size: 12px; }
+
+/* Popovers */
+.popover {
+  position: absolute;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  padding: 12px 14px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  max-height: 70vh;
+  overflow-y: auto;
+  z-index: 200;
+  min-width: 280px;
+  font-size: 12px;
+  animation: popoverIn 150ms var(--ease);
+}
+@keyframes popoverIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.popover.hidden { display: none; }
+.popover h4 {
+  margin: 10px 0 4px;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 3px;
+}
+.popover h4:first-child { margin-top: 0; }
+.popover label { display: block; padding: 4px 4px; cursor: pointer; user-select: none; border-radius: 3px; transition: background var(--transition-fast); }
+.popover label:hover { background: var(--accent-soft); }
+.popover input[type="checkbox"] { margin-right: 6px; vertical-align: middle; accent-color: var(--accent); }
+.popover input[type="radio"] { accent-color: var(--accent); margin-right: 6px; }
+.popover .preset-row {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.popover .preset-row button {
+  font-size: 11px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+  color: var(--muted-strong);
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+.popover .preset-row button:hover { background: var(--accent); color: white; border-color: var(--accent); }
+.popover code { background: var(--accent-soft); padding: 1px 5px; border-radius: 3px; font-size: 11px; color: var(--accent-deep); }
+
+/* ----- Quick-question sections ------------------------------------------ */
+
+.qq-section { display: flex; flex-direction: column; gap: 8px; }
+.qq-section-title {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-deep);
+  letter-spacing: -0.005em;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--border);
+}
+.qq-section-sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.qq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+/* The cleanup section gets a soft warm tint so it's visually separated from
+   the main quick-questions. */
+.qq-section-cleanup .qq-section-title {
+  color: #b45309;          /* amber-700 — matches "stale" indicators */
+  border-bottom-color: #fcd34d80;
+}
+.qq-section-cleanup .qq-section-title::before {
+  content: "🧹";
+  margin-right: 4px;
+  filter: grayscale(0.1);
+}
+.qq-section-cleanup .qq-card { background: linear-gradient(180deg, #fffbeb 0%, #ffffff 30%); }
+.qq-section-cleanup .qq-card::before { background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%); }
+
+/* ----- Quick-question cards --------------------------------------------- */
+
+.qq-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+.qq-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.qq-title {
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #1f2937;
+  letter-spacing: -0.005em;
+}
+.qq-desc {
+  font-size: 11px;
+  color: #555;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.qq-source-chip {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.qq-chip-live   { background: var(--ok-soft);   color: #15803d; border: 1px solid #bbf7d0; }
+.qq-chip-cached { background: var(--accent-soft); color: var(--accent-deep); border: 1px solid var(--border-strong); }
+.qq-chip-local  { background: #f3f4f6;          color: #4b5563; border: 1px solid #e5e7eb; }
+.qq-freshness {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+  padding: 2px 0;
+  font-style: italic;
+}
+.qq-freshness.stale {
+  color: #b45309;
+  font-weight: 500;
+}
+.qq-freshness.stale::before { content: "⚠ "; }
+.qq-refresh-chk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 8px;
+  background: var(--accent-softer);
+  border: 1px dashed var(--border-strong);
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--muted-strong);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.qq-refresh-chk:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  border-style: solid;
+}
+.qq-refresh-chk input[type="checkbox"] { accent-color: var(--accent); margin: 0; }
+.qq-refresh-chk em { color: var(--muted); font-style: normal; }
+.qq-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.qq-eta {
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.qq-btn {
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent-grad);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition), filter var(--transition-fast);
+}
+.qq-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+  filter: brightness(1.08);
+}
+.qq-btn:active { transform: translateY(0); }
+.qq-card::before {
+  /* Subtle purple accent stripe on the left edge — appears on hover. */
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent-grad);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--transition);
+}
+.qq-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: var(--border-strong);
+}
+.qq-card:hover::before { transform: scaleY(1); }
+.qq-card input[type="text"], .qq-card select {
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.qq-card input[type="text"]:focus, .qq-card select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Run tab — generic input/select polish */
+#run-form input[type="text"], #run-form select, #run-tool-args input[type="text"], #run-tool-args select {
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+#run-form input[type="text"]:focus, #run-form select:focus,
+#run-tool-args input[type="text"]:focus, #run-tool-args select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Primary button (Start, Apply, etc.) */
+button.primary,
+#run-start-btn {
+  background: var(--accent-grad);
+  border: 1px solid var(--accent-deep);
+  color: white;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition), filter var(--transition-fast);
+}
+button.primary:hover,
+#run-start-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); filter: brightness(1.05); }
+button.primary:active,
+#run-start-btn:active { transform: translateY(0); }
+button.primary:disabled,
+#run-start-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ----- Loading / running state ------------------------------------------ */
+
+/* CSS spinner — used inline for the Run tab status badge. */
+.spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Pulsing badge — applied to #run-status-badge while running. */
+.pulsing {
+  animation: pulse 1.6s var(--ease) infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(146, 64, 14, 0.4); }
+  50%      { box-shadow: 0 0 0 6px rgba(146, 64, 14, 0); }
+}
+
+/* Indeterminate progress bar (loading state for tool runs). */
+#run-progress {
+  height: 3px;
+  background: var(--accent-soft);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 8px 0;
+  display: none;
+}
+#run-progress.active { display: block; }
+#run-progress::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 35%;
+  background: var(--accent-grad);
+  border-radius: 2px;
+  animation: indeterminate 1.4s ease-in-out infinite;
+}
+@keyframes indeterminate {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(280%); }
+}
+
+/* Job-status badge — gets the colors from JS; we add a subtle base style. */
+#run-status-badge {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+/* Run-log code panel — slight gradient + softer corners. */
+#run-log {
+  background: linear-gradient(to bottom, #0f172a 0%, #1e1b3a 100%);
+  color: #e2e8f0;
+  padding: 12px;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  max-height: 60vh;
+  min-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* ----- Modal overlays (variant prompt, post-run panel, disambiguation) - */
+
+/* Animation applied to dynamically-created modals (we set inline styles in
+   JS but the keyframe still picks them up if their inner box has the class). */
+.modal-card {
+  animation: modalIn 180ms var(--ease);
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ----- Footer ----------------------------------------------------------- */
+
+#page-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(6px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  font-size: 11px;
+  color: var(--muted);
+  z-index: 40;
+}
+#page-footer .credit { display: inline-flex; align-items: center; gap: 6px; }
+#page-footer .credit-heart {
+  color: var(--accent);
+  animation: heartbeat 2s ease-in-out infinite;
+  display: inline-block;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  10%, 30% { transform: scale(1.15); }
+  20%, 40% { transform: scale(1.05); }
+}
+#page-footer .row-count-footer {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+#page-footer .row-count-footer b { color: var(--accent-deep); font-weight: 600; }
+
+/* ----- Misc polish ------------------------------------------------------ */
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); background-clip: padding-box; border: 2px solid transparent; }
+
+a { color: var(--accent-deep); }
+a:hover { color: var(--accent); }

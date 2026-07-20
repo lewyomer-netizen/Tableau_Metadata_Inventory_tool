@@ -1,0 +1,25 @@
+{
+  "sites": {
+    "oldSite": {
+      "server_url": "https://tableau.example.com",
+      "site_content_url": "oldSite",
+      "pat_name": "<PAT name from Tableau user settings>",
+      "pat_secret": "<PAT secret>",
+      "project_filter": {
+        "include": [],
+        "exclude": []
+      }
+    },
+    "OMERLE": {
+      "server_url": "https://tableau.example.com",
+      "site_content_url": "OMERLE",
+      "pat_name": "<PAT name from Tableau user settings>",
+      "pat_secret": "<PAT secret>",
+      "project_filter": {
+        "include": [],
+        "exclude": []
+      }
+    }
+  },
+  "api_version": "3.21"
+}
